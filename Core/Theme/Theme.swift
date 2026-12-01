@@ -33,6 +33,18 @@ struct Theme {
     static var success: UIColor { UIColor(red: 0.2, green: 0.85, blue: 0.45, alpha: 1) }
     static var gaugeTrack: UIColor { UIColor(white: 1, alpha: 0.10) }
 
+    // MARK: - Device size
+
+    /// True on iPhone. The app is landscape-only, so an iPhone (667x375 pt on
+    /// an iPhone 6s) gives about half the height of an iPad. Screens use this
+    /// to tighten spacing and type; the iPad layout is unchanged.
+    static var isCompact: Bool { UIDevice.current.userInterfaceIdiom == .phone }
+
+    /// Returns `regular` on iPad and `compact` on iPhone.
+    static func metric(_ regular: CGFloat, compact: CGFloat) -> CGFloat {
+        isCompact ? compact : regular
+    }
+
     // MARK: - Fonts (large, legible-at-a-distance digital cockpit type)
 
     static func digitFont(size: CGFloat, weight: UIFont.Weight = .bold) -> UIFont {

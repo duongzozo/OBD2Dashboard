@@ -65,6 +65,11 @@ final class DashboardViewController: UIViewController {
     }
 
     private func layoutUI() {
+        // iPhone landscape has roughly half the iPad's height, so the gaps
+        // shrink and the tile grid takes a little more width for its labels.
+        let gap = Theme.metric(16, compact: 8)
+        let edge = Theme.metric(20, compact: 12)
+        let tileSpacing = Theme.metric(10, compact: 6)
         headerView.translatesAutoresizingMaskIntoConstraints = false
         footerView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(headerView)
@@ -73,23 +78,23 @@ final class DashboardViewController: UIViewController {
         let gaugesRow = UIStackView(arrangedSubviews: [speedometer, tachometer])
         gaugesRow.axis = .horizontal
         gaugesRow.distribution = .fillEqually
-        gaugesRow.spacing = 16
+        gaugesRow.spacing = Theme.metric(16, compact: 8)
 
         let paramColumnLeft = UIStackView(arrangedSubviews: [coolantTile, voltageTile, fuelConsumptionTile])
         let paramColumnRight = UIStackView(arrangedSubviews: [avgFuelConsumptionTile, engineLoadTile, throttleTile])
         for column in [paramColumnLeft, paramColumnRight] {
             column.axis = .vertical
-            column.spacing = 10
+            column.spacing = tileSpacing
             column.distribution = .fillEqually
         }
         let paramGrid = UIStackView(arrangedSubviews: [paramColumnLeft, paramColumnRight])
         paramGrid.axis = .horizontal
-        paramGrid.spacing = 10
+        paramGrid.spacing = tileSpacing
         paramGrid.distribution = .fillEqually
 
         let contentRow = UIStackView(arrangedSubviews: [gaugesRow, paramGrid])
         contentRow.axis = .horizontal
-        contentRow.spacing = 20
+        contentRow.spacing = Theme.metric(20, compact: 12)
         contentRow.distribution = .fill
         paramGrid.setContentHuggingPriority(.defaultHigh, for: .horizontal)
         gaugesRow.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -106,12 +111,13 @@ final class DashboardViewController: UIViewController {
             footerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             footerView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
 
-            contentRow.topAnchor.constraint(equalTo: headerView.bottomAnchor, constant: 16),
-            contentRow.bottomAnchor.constraint(equalTo: footerView.topAnchor, constant: -16),
-            contentRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            contentRow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            contentRow.topAnchor.constraint(equalTo: headerView.bottomAnchor, constant: gap),
+            contentRow.bottomAnchor.constraint(equalTo: footerView.topAnchor, constant: -gap),
+            contentRow.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
+            contentRow.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
 
-            paramGrid.widthAnchor.constraint(equalTo: contentRow.widthAnchor, multiplier: 0.34)
+            paramGrid.widthAnchor.constraint(equalTo: contentRow.widthAnchor,
+                                             multiplier: Theme.metric(0.34, compact: 0.38))
         ])
     }
 

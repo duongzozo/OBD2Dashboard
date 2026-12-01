@@ -33,12 +33,14 @@ final class LiveDataViewController: UIViewController {
         button.setTitleColor(Theme.background, for: .normal)
         button.backgroundColor = color
         button.layer.cornerRadius = 8
-        button.titleLabel?.font = Theme.labelFont(size: 13, weight: .bold)
-        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)
+        button.titleLabel?.font = Theme.labelFont(size: Theme.metric(13, compact: 12), weight: .bold)
+        let inset = Theme.metric(14, compact: 10)
+        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: inset, bottom: 8, right: inset)
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
     }
 
     private func buildLayout() {
-        statusLabel.font = Theme.labelFont(size: 13)
+        statusLabel.font = Theme.labelFont(size: Theme.metric(13, compact: 11))
         statusLabel.textColor = Theme.textSecondary
         statusLabel.numberOfLines = 2
         statusLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -54,28 +56,29 @@ final class LiveDataViewController: UIViewController {
 
         let topRow = UIStackView(arrangedSubviews: [statusLabel, resetButton, recordButton, shareButton])
         topRow.axis = .horizontal
-        topRow.spacing = 10
+        topRow.spacing = Theme.metric(10, compact: 8)
         topRow.alignment = .center
         topRow.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(topRow)
 
         tableView.backgroundColor = .clear
         tableView.separatorColor = Theme.hairline
-        tableView.rowHeight = 52
+        tableView.rowHeight = Theme.metric(52, compact: 46)
         tableView.allowsSelection = false
         tableView.dataSource = self
         tableView.register(LiveDataCell.self, forCellReuseIdentifier: LiveDataCell.reuseID)
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
 
+        let edge = Theme.metric(24, compact: 12)
         NSLayoutConstraint.activate([
-            topRow.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
-            topRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            topRow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            topRow.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Theme.metric(16, compact: 8)),
+            topRow.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
+            topRow.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
 
-            tableView.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 12),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            tableView.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: Theme.metric(12, compact: 6)),
+            tableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
+            tableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
             tableView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
     }
@@ -167,15 +170,24 @@ private final class LiveDataCell: UITableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         backgroundColor = .clear
 
-        nameLabel.font = Theme.labelFont(size: 15, weight: .semibold)
-        sourceLabel.font = Theme.labelFont(size: 10, weight: .bold)
+        let compact = Theme.isCompact
+        nameLabel.font = Theme.labelFont(size: compact ? 13 : 15, weight: .semibold)
+        nameLabel.adjustsFontSizeToFitWidth = true
+        nameLabel.minimumScaleFactor = 0.8
+        sourceLabel.font = Theme.labelFont(size: compact ? 9 : 10, weight: .bold)
         sourceLabel.textColor = Theme.textTertiary
-        rangeLabel.font = Theme.digitFont(size: 12, weight: .regular)
+        rangeLabel.font = Theme.digitFont(size: compact ? 11 : 12, weight: .regular)
+        rangeLabel.adjustsFontSizeToFitWidth = true
+        rangeLabel.minimumScaleFactor = 0.7
         rangeLabel.textColor = Theme.textSecondary
         rangeLabel.textAlignment = .right
-        valueLabel.font = Theme.digitFont(size: 22)
+        valueLabel.font = Theme.digitFont(size: compact ? 18 : 22)
+        valueLabel.adjustsFontSizeToFitWidth = true
+        valueLabel.minimumScaleFactor = 0.6
         valueLabel.textAlignment = .right
-        unitLabel.font = Theme.labelFont(size: 12)
+        unitLabel.font = Theme.labelFont(size: compact ? 11 : 12)
+        unitLabel.adjustsFontSizeToFitWidth = true
+        unitLabel.minimumScaleFactor = 0.7
         unitLabel.textColor = Theme.textSecondary
 
         let nameStack = UIStackView(arrangedSubviews: [nameLabel, sourceLabel])
@@ -184,7 +196,7 @@ private final class LiveDataCell: UITableViewCell {
 
         let row = UIStackView(arrangedSubviews: [nameStack, trendView, rangeLabel, valueLabel, unitLabel])
         row.axis = .horizontal
-        row.spacing = 14
+        row.spacing = compact ? 8 : 14
         row.alignment = .center
         row.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(row)
@@ -195,9 +207,9 @@ private final class LiveDataCell: UITableViewCell {
             row.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             nameStack.widthAnchor.constraint(equalTo: contentView.widthAnchor, multiplier: 0.30),
             trendView.heightAnchor.constraint(equalToConstant: 34),
-            rangeLabel.widthAnchor.constraint(equalToConstant: 150),
-            valueLabel.widthAnchor.constraint(equalToConstant: 100),
-            unitLabel.widthAnchor.constraint(equalToConstant: 50)
+            rangeLabel.widthAnchor.constraint(equalToConstant: compact ? 110 : 150),
+            valueLabel.widthAnchor.constraint(equalToConstant: compact ? 80 : 100),
+            unitLabel.widthAnchor.constraint(equalToConstant: compact ? 46 : 50)
         ])
     }
 

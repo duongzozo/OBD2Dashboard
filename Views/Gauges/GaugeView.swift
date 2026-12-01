@@ -86,6 +86,7 @@ final class GaugeView: UIView {
         let radius = min(bounds.width, bounds.height) / 2 - 8
         let center = CGPoint(x: bounds.midX, y: bounds.midY)
         let lineWidth = max(6, radius * 0.07)
+        updateFonts(forRadius: radius)
 
         let arcPath = UIBezierPath(arcCenter: center, radius: radius, startAngle: startAngle,
                                     endAngle: startAngle + sweepAngle, clockwise: true)
@@ -113,6 +114,19 @@ final class GaugeView: UIView {
         tickLayer.frame = bounds
 
         setValue(value, animated: false)
+    }
+
+    /// The readout is sized for the iPad's gauges and shrinks with smaller
+    /// ones, such as on an iPhone, so it stays inside the arc. Fonts are only
+    /// reassigned when the size changes, which keeps this off the per-tick path.
+    private func updateFonts(forRadius radius: CGFloat) {
+        guard radius > 0 else { return }
+        let valueSize = min(40, max(22, (radius * 0.3).rounded()))
+        guard valueLabel.font.pointSize != valueSize else { return }
+        let smallSize = valueSize >= 40 ? 13 : max(10, (valueSize * 0.33).rounded())
+        valueLabel.font = Theme.digitFont(size: valueSize)
+        unitLabel.font = Theme.labelFont(size: smallSize)
+        titleLabel.font = Theme.labelFont(size: max(10, smallSize - 1), weight: .semibold)
     }
 
     /// Shows that there is no reading, as opposed to a reading of zero.

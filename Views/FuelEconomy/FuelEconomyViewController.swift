@@ -30,20 +30,20 @@ final class FuelEconomyViewController: UIViewController {
 
         let tilesRow = UIStackView(arrangedSubviews: [instantTile, currentTripTile, sinceResetTile])
         tilesRow.axis = .horizontal
-        tilesRow.spacing = 16
+        tilesRow.spacing = Theme.metric(16, compact: 10)
         tilesRow.distribution = .fillEqually
 
         let stack = UIStackView(arrangedSubviews: [tilesRow, resetButton])
         stack.axis = .vertical
-        stack.spacing = 20
+        stack.spacing = Theme.metric(20, compact: 12)
         stack.alignment = .fill
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
 
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 32),
-            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -32),
-            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            stack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Theme.metric(32, compact: 16)),
+            stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Theme.metric(32, compact: 16)),
+            stack.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor),
             resetButton.heightAnchor.constraint(equalToConstant: 44),
             resetButton.widthAnchor.constraint(equalToConstant: 260)
         ])

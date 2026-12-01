@@ -29,13 +29,17 @@ final class DiagnosticViewController: UIViewController {
         button.setTitleColor(Theme.background, for: .normal)
         button.backgroundColor = color
         button.layer.cornerRadius = 8
-        button.titleLabel?.font = Theme.labelFont(size: 13, weight: .bold)
-        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+        button.titleLabel?.font = Theme.labelFont(size: Theme.metric(13, compact: 12), weight: .bold)
+        button.titleLabel?.adjustsFontSizeToFitWidth = true
+        button.titleLabel?.minimumScaleFactor = 0.75
+        let inset = Theme.metric(12, compact: 8)
+        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: inset, bottom: 8, right: inset)
         return button
     }
 
     private func buildLayout() {
-        statusLabel.font = Theme.labelFont(size: 13)
+        statusLabel.font = Theme.labelFont(size: Theme.metric(13, compact: 12))
+        statusLabel.numberOfLines = 2
         statusLabel.textColor = Theme.textSecondary
         statusLabel.text = "No scan performed yet."
 
@@ -50,7 +54,7 @@ final class DiagnosticViewController: UIViewController {
 
         let buttonsRow = UIStackView(arrangedSubviews: [stored, pending, permanent, clear])
         buttonsRow.axis = .horizontal
-        buttonsRow.spacing = 10
+        buttonsRow.spacing = Theme.metric(10, compact: 6)
         buttonsRow.translatesAutoresizingMaskIntoConstraints = false
 
         tableView.backgroundColor = .clear
@@ -63,16 +67,19 @@ final class DiagnosticViewController: UIViewController {
         view.addSubview(tableView)
 
         statusLabel.translatesAutoresizingMaskIntoConstraints = false
+        let edge = Theme.metric(24, compact: 12)
         NSLayoutConstraint.activate([
-            buttonsRow.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
-            buttonsRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            buttonsRow.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Theme.metric(20, compact: 10)),
+            buttonsRow.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
+            buttonsRow.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
 
             statusLabel.topAnchor.constraint(equalTo: buttonsRow.bottomAnchor, constant: 10),
-            statusLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            statusLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
+            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
 
             tableView.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 10),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            tableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
+            tableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
             tableView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
     }

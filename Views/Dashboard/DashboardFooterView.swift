@@ -20,15 +20,15 @@ final class DashboardFooterView: UIView {
     private func makeMetric(title: String, valueLabel: UILabel) -> UIView {
         let titleLabel = UILabel()
         titleLabel.text = title.uppercased()
-        titleLabel.font = Theme.labelFont(size: 10, weight: .semibold)
+        titleLabel.font = Theme.labelFont(size: Theme.metric(10, compact: 9), weight: .semibold)
         titleLabel.textColor = Theme.textTertiary
 
-        valueLabel.font = Theme.digitFont(size: 16, weight: .semibold)
+        valueLabel.font = Theme.digitFont(size: Theme.metric(16, compact: 14), weight: .semibold)
         valueLabel.textColor = Theme.textPrimary
 
         let stack = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
         stack.axis = .vertical
-        stack.spacing = 2
+        stack.spacing = Theme.metric(2, compact: 0)
         return stack
     }
 
@@ -46,7 +46,7 @@ final class DashboardFooterView: UIView {
             makeMetric(title: "Fuel Used", valueLabel: fuelUsedLabel)
         ])
         metricsRow.axis = .horizontal
-        metricsRow.spacing = 28
+        metricsRow.spacing = Theme.metric(28, compact: 20)
 
         let row = UIStackView(arrangedSubviews: [metricsRow, UIView(), connectionStatusPill])
         row.axis = .horizontal
@@ -62,8 +62,8 @@ final class DashboardFooterView: UIView {
 
             row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            row.topAnchor.constraint(equalTo: topAnchor, constant: 8),
-            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
+            row.topAnchor.constraint(equalTo: topAnchor, constant: Theme.metric(8, compact: 4)),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Theme.metric(8, compact: 4))
         ])
 
         update(distanceKm: 0, elapsedSeconds: 0, fuelUsedLiters: 0)

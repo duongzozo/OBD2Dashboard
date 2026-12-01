@@ -25,7 +25,7 @@ final class StatusPillView: UIView {
         dot.layer.cornerRadius = 4
         dot.translatesAutoresizingMaskIntoConstraints = false
 
-        label.font = Theme.labelFont(size: 12, weight: .semibold)
+        label.font = Theme.labelFont(size: Theme.metric(12, compact: 11), weight: .semibold)
         label.textColor = Theme.textPrimary
 
         let stack = UIStackView(arrangedSubviews: [dot, label])
@@ -40,8 +40,8 @@ final class StatusPillView: UIView {
             dot.heightAnchor.constraint(equalToConstant: 8),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 6),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6)
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: Theme.metric(6, compact: 4)),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Theme.metric(6, compact: 4))
         ])
     }
 

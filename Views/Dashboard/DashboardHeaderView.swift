@@ -22,13 +22,13 @@ final class DashboardHeaderView: UIView {
         backgroundColor = Theme.surface
 
         logoLabel.text = "OBD-II  DASHBOARD PRO"
-        logoLabel.font = Theme.labelFont(size: 15, weight: .bold)
+        logoLabel.font = Theme.labelFont(size: Theme.metric(15, compact: 13), weight: .bold)
         logoLabel.textColor = Theme.accent
 
-        vehicleNameLabel.font = Theme.labelFont(size: 13, weight: .regular)
+        vehicleNameLabel.font = Theme.labelFont(size: Theme.metric(13, compact: 11), weight: .regular)
         vehicleNameLabel.textColor = Theme.textSecondary
 
-        clockLabel.font = Theme.digitFont(size: 18, weight: .semibold)
+        clockLabel.font = Theme.digitFont(size: Theme.metric(18, compact: 15), weight: .semibold)
         clockLabel.textColor = Theme.textPrimary
 
         let leftStack = UIStackView(arrangedSubviews: [logoLabel, vehicleNameLabel])
@@ -39,7 +39,10 @@ final class DashboardHeaderView: UIView {
         let statusStack = UIStackView(arrangedSubviews: [bluetoothStatusPill, ecuStatusPill, clockLabel])
         statusStack.axis = .horizontal
         statusStack.alignment = .center
-        statusStack.spacing = 10
+        statusStack.spacing = Theme.metric(10, compact: 6)
+        // On a narrow screen the vehicle name gives way before the status.
+        leftStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        vehicleNameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let row = UIStackView(arrangedSubviews: [leftStack, UIView(), statusStack])
         row.axis = .horizontal
@@ -55,8 +58,8 @@ final class DashboardHeaderView: UIView {
         NSLayoutConstraint.activate([
             row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            row.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+            row.topAnchor.constraint(equalTo: topAnchor, constant: Theme.metric(10, compact: 5)),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Theme.metric(10, compact: 5)),
 
             hairline.leadingAnchor.constraint(equalTo: leadingAnchor),
             hairline.trailingAnchor.constraint(equalTo: trailingAnchor),
