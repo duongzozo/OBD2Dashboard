@@ -41,7 +41,8 @@ final class ConnectionViewController: UIViewController {
         scanButton.setTitleColor(Theme.background, for: .normal)
         scanButton.backgroundColor = Theme.accent
         scanButton.layer.cornerRadius = 8
-        scanButton.titleLabel?.font = Theme.labelFont(size: 15, weight: .bold)
+        scanButton.titleLabel?.font = Theme.labelFont(size: Theme.metric(15, compact: 14), weight: .bold)
+        scanButton.contentEdgeInsets = UIEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)
         scanButton.translatesAutoresizingMaskIntoConstraints = false
         scanButton.addTarget(self, action: #selector(scanTapped), for: .touchUpInside)
 
@@ -79,27 +80,29 @@ final class ConnectionViewController: UIViewController {
         view.addSubview(tableView)
         view.addSubview(logTextView)
 
+        let edge = Theme.metric(24, compact: 12)
+        let gap = Theme.metric(12, compact: 8)
         NSLayoutConstraint.activate([
-            topRow.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
-            topRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            topRow.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24),
+            topRow.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Theme.metric(20, compact: 10)),
+            topRow.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
+            topRow.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
 
             // Device list on the left, live BLE log on the right — the
             // screen is landscape-locked, so a side-by-side split keeps
             // both readable without scrolling between them.
-            vehicleInfoLabel.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 12),
-            vehicleInfoLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
-            vehicleInfoLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+            vehicleInfoLabel.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: gap),
+            vehicleInfoLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
+            vehicleInfoLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
 
-            tableView.topAnchor.constraint(equalTo: vehicleInfoLabel.bottomAnchor, constant: 12),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+            tableView.topAnchor.constraint(equalTo: vehicleInfoLabel.bottomAnchor, constant: gap),
+            tableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: edge),
             tableView.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.38),
             tableView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
 
             logTextView.topAnchor.constraint(equalTo: tableView.topAnchor),
             logTextView.leadingAnchor.constraint(equalTo: tableView.trailingAnchor, constant: 16),
-            logTextView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
-            logTextView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12)
+            logTextView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -edge),
+            logTextView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -gap)
         ])
     }
 

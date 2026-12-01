@@ -33,6 +33,7 @@ final class SettingsViewController: UIViewController {
 
         buildLayout()
         loadFromStore()
+        observeKeyboard()
     }
 
     private static func makeTextField(keyboard: UIKeyboardType = .default) -> UITextField {
@@ -69,7 +70,10 @@ final class SettingsViewController: UIViewController {
         labelView.text = label
         labelView.font = Theme.labelFont(size: 14)
         labelView.textColor = Theme.textSecondary
+        labelView.numberOfLines = 0
         labelView.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        // A long label wraps; the control keeps its full size.
+        labelView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let row = UIStackView(arrangedSubviews: [labelView, control])
         row.axis = .horizontal
@@ -88,16 +92,20 @@ final class SettingsViewController: UIViewController {
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
 
+        scrollView.keyboardDismissMode = .onDrag
+
+        let margin = Theme.metric(40, compact: 20)
+        let verticalMargin = Theme.metric(24, compact: 12)
         contentStack.axis = .vertical
-        contentStack.spacing = 20
+        contentStack.spacing = Theme.metric(20, compact: 14)
         contentStack.translatesAutoresizingMaskIntoConstraints = false
         scrollView.addSubview(contentStack)
         NSLayoutConstraint.activate([
-            contentStack.topAnchor.constraint(equalTo: scrollView.topAnchor, constant: 24),
-            contentStack.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: -24),
-            contentStack.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor, constant: 40),
-            contentStack.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor, constant: -40),
-            contentStack.widthAnchor.constraint(equalTo: scrollView.widthAnchor, constant: -80)
+            contentStack.topAnchor.constraint(equalTo: scrollView.topAnchor, constant: verticalMargin),
+            contentStack.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: -verticalMargin),
+            contentStack.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor, constant: margin),
+            contentStack.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor, constant: -margin),
+            contentStack.widthAnchor.constraint(equalTo: scrollView.widthAnchor, constant: -2 * margin)
         ])
 
         for segment in [fuelTypeSegment, speedUnitSegment, temperatureUnitSegment] {
@@ -112,6 +120,9 @@ final class SettingsViewController: UIViewController {
         }
         for field in [coolantWarningField, voltageLowField, voltageHighField, speedWarningField] {
             field.widthAnchor.constraint(equalToConstant: 120).isActive = true
+        }
+        for field in [vehicleNameField, displacementField] {
+            field.widthAnchor.constraint(greaterThanOrEqualToConstant: 160).isActive = true
         }
 
         contentStack.addArrangedSubview(section(title: "Vehicle Profile", rows: [
@@ -162,6 +173,37 @@ final class SettingsViewController: UIViewController {
         voltageLowField.text = String(settings.voltageWarningLow)
         voltageHighField.text = String(settings.voltageWarningHigh)
         speedWarningField.text = String(settings.speedWarningKmh)
+    }
+
+    // MARK: - Keyboard
+
+    /// Keeps the field being edited above the keyboard. In landscape on an
+    /// iPhone the keyboard covers most of the screen.
+    private func observeKeyboard() {
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardFrameChanged(_:)),
+                                               name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide(_:)),
+                                               name: UIResponder.keyboardWillHideNotification, object: nil)
+    }
+
+    @objc private func keyboardFrameChanged(_ notification: Notification) {
+        guard let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
+              let window = view.window else { return }
+        let keyboardInView = view.convert(frame, from: window.screen.coordinateSpace)
+        let overlap = max(0, scrollView.frame.maxY - keyboardInView.minY)
+        scrollView.contentInset.bottom = overlap
+        scrollView.scrollIndicatorInsets.bottom = overlap
+
+        if let field = [vehicleNameField, displacementField, coolantWarningField,
+                        voltageLowField, voltageHighField, speedWarningField].first(where: { $0.isFirstResponder }) {
+            let target = field.convert(field.bounds, to: scrollView).insetBy(dx: 0, dy: -12)
+            scrollView.scrollRectToVisible(target, animated: true)
+        }
+    }
+
+    @objc private func keyboardWillHide(_ notification: Notification) {
+        scrollView.contentInset.bottom = 0
+        scrollView.scrollIndicatorInsets.bottom = 0
     }
 
     @objc private func endEditing() {

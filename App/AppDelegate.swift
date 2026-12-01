@@ -28,9 +28,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     /// Recreates every screen so they pick up the current theme, staying on
     /// the same tab. The telemetry stream is app-wide and carries on regardless.
     func rebuildInterface() {
-        let selectedIndex = (window?.rootViewController as? UITabBarController)?.selectedIndex ?? 0
+        let selectedIndex = (window?.rootViewController as? RootTabBarController)?.visibleScreenIndex ?? 0
         let root = RootTabBarController()
         window?.rootViewController = root
-        root.selectedIndex = selectedIndex
+        root.loadViewIfNeeded()
+        root.showScreen(at: selectedIndex)
     }
 }

@@ -28,21 +28,31 @@ final class ParameterTileView: UIView {
 
     private func setup() {
         backgroundColor = Theme.surface
-        layer.cornerRadius = 12
         layer.borderWidth = 1
         layer.borderColor = Theme.hairline.cgColor
 
-        titleLabel.font = Theme.labelFont(size: 12, weight: .semibold)
-        titleLabel.textColor = Theme.textTertiary
+        let compact = Theme.isCompact
+        layer.cornerRadius = compact ? 10 : 12
 
-        valueLabel.font = Theme.digitFont(size: 26)
+        titleLabel.font = Theme.labelFont(size: compact ? 10 : 12, weight: .semibold)
+        titleLabel.textColor = Theme.textTertiary
+        // Long titles shrink rather than truncate in narrow tiles.
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        valueLabel.font = Theme.digitFont(size: compact ? 21 : 26)
         valueLabel.textColor = Theme.textPrimary
         valueLabel.text = "--"
+        valueLabel.adjustsFontSizeToFitWidth = true
+        valueLabel.minimumScaleFactor = 0.6
 
-        unitLabel.font = Theme.labelFont(size: 12)
+        unitLabel.font = Theme.labelFont(size: compact ? 11 : 12)
+        unitLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         unitLabel.textColor = Theme.textSecondary
 
-        sourceBadge.font = Theme.labelFont(size: 9, weight: .bold)
+        sourceBadge.font = Theme.labelFont(size: compact ? 8 : 9, weight: .bold)
+        sourceBadge.setContentCompressionResistancePriority(.required, for: .horizontal)
         sourceBadge.textColor = Theme.textTertiary
         sourceBadge.textAlignment = .right
 
@@ -54,18 +64,19 @@ final class ParameterTileView: UIView {
         let headerRow = UIStackView(arrangedSubviews: [titleLabel, sourceBadge])
         headerRow.axis = .horizontal
         headerRow.distribution = .equalSpacing
+        headerRow.spacing = 4
 
         let mainStack = UIStackView(arrangedSubviews: [headerRow, valueRow])
         mainStack.axis = .vertical
-        mainStack.spacing = 6
+        mainStack.spacing = compact ? 2 : 6
         mainStack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(mainStack)
 
         NSLayoutConstraint.activate([
-            mainStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-            mainStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
-            mainStack.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-            mainStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10)
+            mainStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: compact ? 8 : 12),
+            mainStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: compact ? -8 : -12),
+            mainStack.topAnchor.constraint(equalTo: topAnchor, constant: compact ? 6 : 10),
+            mainStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: compact ? -6 : -10)
         ])
     }
 

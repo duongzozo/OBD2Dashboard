@@ -1,7 +1,8 @@
 # OBD-II Dashboard Pro
 
 Native iOS (Swift 5, UIKit, MVVM) digital cockpit for iPad mini 3 (iOS 12.5.x)
-and a BLE ELM327 OBD-II adapter. Built for a Ford Escape 2009 XLT 2.3L 4WD, but
+and iPhone (tested target: iPhone 6s on iOS 15), with a BLE ELM327 OBD-II
+adapter. Built for a Ford Escape 2009 XLT 2.3L 4WD, but
 `VehicleProfile` is data-driven, so no calculation hardcodes that vehicle.
 
 Every value on screen comes from the vehicle. There is no demo mode or
@@ -21,6 +22,13 @@ simulated data.
   and the BLE/OBD log (`Copy Log` puts it on the clipboard).
 - **Settings:** vehicle profile, units, warning limits, night mode, power save,
   and automatic reconnect.
+
+## iPhone
+
+The app is universal and landscape-only on both devices. On iPhone the same
+screens use tighter spacing and smaller type (`Theme.isCompact`); the iPad
+layout is unchanged. The iPhone tab bar holds five items, so **Trip Computer**,
+**Vehicle Info** and **Settings** are under **More** there.
 
 ## Using it
 
@@ -59,15 +67,15 @@ Tests/        XCTest suite, including a scripted adapter
 
 There is no Swift toolchain on the Windows machine this is developed on, so CI
 is the build. `.github/workflows/ios-build.yml` runs on every push: it generates
-the project with XcodeGen, builds for ARM64, runs the tests on an iPad simulator,
-and uploads an unsigned `.ipa`. Pushes to `main` also publish it as a public
-GitHub Release tagged `ci-<run>`.
+the project with XcodeGen, builds for ARM64, runs the tests on an iPad simulator
+and then an iPhone simulator, and uploads an unsigned `.ipa`. Pushes to `main`
+also publish it as a public GitHub Release tagged `ci-<run>`.
 
 On a Mac: `brew install xcodegen`, `xcodegen generate`, then open the project.
 Tests run with `xcodebuild test -scheme OBD2Dashboard -destination
 'platform=iOS Simulator,name=iPad (10th generation)'`.
 
-## Installing on the iPad
+## Installing on the iPad or iPhone
 
 The IPA is unsigned on purpose, because Sideloadly and AltStore re-sign it.
 
@@ -76,8 +84,8 @@ The IPA is unsigned on purpose, because Sideloadly and AltStore re-sign it.
    the Microsoft Store build.
 3. Open Sideloadly, drag in the IPA, enter an Apple ID, and start. With
    two-factor authentication on, use an app-specific password.
-4. On the iPad, trust the certificate under Settings → General → Profiles &
-   Device Management.
+4. On the device, trust the certificate under Settings → General → Profiles &
+   Device Management (on iOS 15: Settings → General → VPN & Device Management).
 
 A free Apple ID is enough, but the signature expires after 7 days, so the app
 needs re-signing weekly.
